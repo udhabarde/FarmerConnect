@@ -1,0 +1,59 @@
+docker commands that will be using in this project
+
+
+pg1
+to pull one instance of pg use
+
+docker run --name postgres-db \
+  -e POSTGRES_USER=admin \
+  -e POSTGRES_PASSWORD=admin123 \
+  -e POSTGRES_DB=mydatabase \
+  -p 5432:5432 \
+  -d postgres:latest
+
+
+to connect with databse use command -
+> docker exec -it postgres-db psql -U admin -d mydatabase
+
+
+
+command for mongodb
+
+docker volume create mongodb-data
+
+docker run --name mongodb-server \
+  -e MONGO_INITDB_ROOT_USERNAME=admin \
+  -e MONGO_INITDB_ROOT_PASSWORD=admin123 \
+  -p 27017:27017 \
+  -v mongodb-data:/data/db \
+  -d mongo:latest
+
+
+
+--------------------------
+in this project i am using two database
+one is by name pg1 in which i have planned to store the temporray data for the request
+
+after verification i will save this data into my master database which is second instance of the datbase pg2
+
+
+
+we can use one of the following for the Otp service
+- jio Cx (need to talk with abhi for this)
+- AWS simple notificaton service (check the costing)
+
+
+Postgres configurations of the master database
+
+
+docker run --name masterDb \
+  -e POSTGRES_USER=admin \
+  -e POSTGRES_PASSWORD=admin1234 \
+  -e POSTGRES_DB=masterDb \
+  -p 5433:5432 \
+  -d postgres:latest
+
+
+port forwarding syntax -
+[Host Port] : [Container Port]
+

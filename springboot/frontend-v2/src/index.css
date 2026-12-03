@@ -1,0 +1,84 @@
+/* Design tokens. Green does the structural work; marigold is kept for the one main action on a screen. */
+:root {
+  --bg: #f2f5ec;          /* sage mist - page ground */
+  --surface: #ffffff;
+  --ink: #20251b;         /* body text */
+  --muted: #5b6650;       /* secondary text */
+  --line: #d5dcc8;        /* borders and dividers */
+  --line-strong: #b9c4a8;
+  --field: #1e5631;       /* deep field green - primary */
+  --field-dark: #153f23;
+  --field-tint: #e4eedb;  /* light green wash for selected / hover */
+  --marigold: #e3a81b;    /* main action accent */
+  --marigold-dark: #c68f0c;
+  --chilli: #b3261e;      /* errors and reject */
+  --chilli-tint: #fbeae8;
+  --amber-tint: #fbf1d6;
+  --sky-tint: #e3eef5;
+
+  --font-display: "Bitter", "Rockwell", "Palatino Linotype", Georgia, serif;
+  --font-body: "Hind", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  --radius: 8px;
+  --radius-lg: 14px;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0 0 0.5rem;
+  color: var(--field-dark);
+}
+
+h1 { font-size: clamp(1.9rem, 4.5vw, 2.75rem); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.15rem; }
+
+p { margin: 0 0 0.75rem; }
+
+a { color: var(--field); }
+
+:focus-visible {
+  outline: 3px solid var(--marigold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

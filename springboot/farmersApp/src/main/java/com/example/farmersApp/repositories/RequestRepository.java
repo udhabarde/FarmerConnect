@@ -1,0 +1,21 @@
+package com.example.farmersApp.repositories;
+
+
+import com.example.farmersApp.enums.VerificationStatus;
+import com.example.farmersApp.models.Registration;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+
+public interface RequestRepository extends JpaRepository<Registration, Long> {
+
+    Optional<Registration> findFirstByPanNumberIgnoreCaseOrderByRequestIdDesc(String panNumber);
+
+    boolean existsByPanNumberIgnoreCaseAndVerificationStatusIn(String panNumber, Collection<VerificationStatus> statuses);
+
+    boolean existsByEmailIdIgnoreCaseAndVerificationStatusIn(String emailId, Collection<VerificationStatus> statuses);
+
+    List<Registration> findByVerificationStatusIn(Collection<VerificationStatus> statuses);
+}

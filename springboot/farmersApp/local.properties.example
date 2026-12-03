@@ -1,0 +1,9 @@
+# Copy this file to "local.properties" (same folder) ONLY if your computer already has PostgreSQL and/or MongoDB
+# installed on the default ports, so the Docker containers have to use other ports.
+# local.properties is git-ignored - never commit it.
+#
+# Matches these containers:
+#   docker run --name postgres-db ... -p 5434:5432 ...
+#   docker run --name mongodb-server ... -p 27018:27017 ...
+spring.datasource.pg1.jdbc-url=jdbc:postgresql://localhost:5434/mydatabase
+spring.data.mongodb.uri=mongodb://admin:admin123@localhost:27018/farmers_db?authSource=admin
