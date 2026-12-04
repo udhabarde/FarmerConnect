@@ -40,6 +40,7 @@ public class MasterProvisioningService {
         this.userCredentialsRepository = userCredentialsRepository;
     }
 
+    /** plainPassword is null when the person chose their own password (buyers). */
     public record ProvisionResult(String userId, String plainPassword) {
     }
 
@@ -53,35 +54,51 @@ public class MasterProvisioningService {
         }
 
         String userId = PasswordUtil.generateSixDigitUserId(userCredentialsRepository::existsById);
-        String plainPassword = PasswordUtil.generateRandomPassword(10);
-        String hashedPassword = PasswordUtil.hash(plainPassword);
 
-        String addressNumber = PasswordUtil.generateRefId("ADDR-");
-        String documentNumber = PasswordUtil.generateRefId("DOC-");
-        String bankNumber = PasswordUtil.generateRefId("BANK-");
+        // Buyers chose their password while registering (only its hash was kept). Everyone else gets a temporary
+        // one that the admin hands over.
+        String plainPassword = null;
+        String hashedPassword = registration.getHashedPassword();
+        if (hashedPassword == null) {
+            plainPassword = PasswordUtil.generateRandomPassword(10);
+            hashedPassword = PasswordUtil.hash(plainPassword);
+        }
 
-        addressRepository.save(Address.builder()
-                .addressNumber(addressNumber)
-                .line1(registration.getAdrcLine1())
-                .line2(registration.getAdrcLine2())
-                .state(registration.getState())
-                .city(registration.getCity())
-                .pincode(registration.getPincode())
-                .build());
+        // Only create the rows the registration has data for. A buyer has no address, documents or bank details.
+        String addressNumber = null;
+        if (hasText(registration.getAdrcLine1())) {
+            addressNumber = PasswordUtil.generateRefId("ADDR-");
+            addressRepository.save(Address.builder()
+                    .addressNumber(addressNumber)
+                    .line1(registration.getAdrcLine1())
+                    .line2(registration.getAdrcLine2())
+                    .state(registration.getState())
+                    .city(registration.getCity())
+                    .pincode(registration.getPincode())
+                    .build());
+        }
 
         // Document paths stored as MongoDB document IDs
-        dmsDocumentRepository.save(DmsDocument.builder()
-                .documentNumber(documentNumber)
-                .panDoc(registration.getPanDocumentId())
-                .bankDoc(registration.getBankDocumentId())
-                .build());
+        String documentNumber = null;
+        if (hasText(registration.getPanDocumentId()) || hasText(registration.getBankDocumentId())) {
+            documentNumber = PasswordUtil.generateRefId("DOC-");
+            dmsDocumentRepository.save(DmsDocument.builder()
+                    .documentNumber(documentNumber)
+                    .panDoc(registration.getPanDocumentId())
+                    .bankDoc(registration.getBankDocumentId())
+                    .build());
+        }
 
-        bankDetailsRepository.save(BankDetails.builder()
-                .bankNumber(bankNumber)
-                .accountNumber(registration.getAccountNumber())
-                .ifscCode(registration.getIfscCode())
-                .bankDoc(registration.getBankDocumentId())
-                .build());
+        String bankNumber = null;
+        if (hasText(registration.getAccountNumber())) {
+            bankNumber = PasswordUtil.generateRefId("BANK-");
+            bankDetailsRepository.save(BankDetails.builder()
+                    .bankNumber(bankNumber)
+                    .accountNumber(registration.getAccountNumber())
+                    .ifscCode(registration.getIfscCode())
+                    .bankDoc(registration.getBankDocumentId())
+                    .build());
+        }
 
         Roles role = parseRole(registration.getRole());
 
@@ -119,6 +136,10 @@ public class MasterProvisioningService {
                 .build());
 
         return new ProvisionResult(userId, plainPassword);
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
     }
 
     /** Registration only ever creates FARMER / USER / DELIVERY accounts; anything else falls back to FARMER. */

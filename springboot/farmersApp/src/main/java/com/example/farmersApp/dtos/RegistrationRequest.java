@@ -12,7 +12,9 @@ import java.util.Locale;
 @Builder
 public class RegistrationRequest {
 
-    private String role;  // FARMER, USER or DELIVERY
+    public static final String BUYER_ROLE = "USER";
+
+    private String role;  // FARMER, USER (buyer) or DELIVERY
 
     private String firstName;
     private String lastName;
@@ -36,18 +38,45 @@ public class RegistrationRequest {
     private String ifscCode;
     private String bankDocumentId; // set by the server, never trusted from the client
 
-    /** Trims text fields and puts PAN / IFSC / role / email in their canonical form. */
+    // Buyers choose their own password. Everyone else gets a temporary one when the admin approves.
+    private String password;
+
+    /** Buyers register with just a name, phone number and password. */
+    public boolean registersAsBuyer() {
+        return BUYER_ROLE.equals(role);
+    }
+
+    /**
+     * Trims text fields and puts PAN / IFSC / role / email in their canonical form. For a buyer it also drops
+     * everything except name, phone and password, so extra data sent by a client is never stored; for everyone
+     * else a password sent by the client is ignored.
+     */
     public void normalize() {
         role = role == null || role.isBlank() ? "FARMER" : role.trim().toUpperCase(Locale.ROOT);
         firstName = clean(firstName);
         lastName = clean(lastName);
+        phoneNumber = clean(phoneNumber);
+
+        if (registersAsBuyer()) {
+            panNumber = null;
+            adrcLine1 = null;
+            adrcLine2 = null;
+            state = null;
+            city = null;
+            pincode = null;
+            emailId = null;
+            accountNumber = null;
+            ifscCode = null;
+            return;
+        }
+
+        password = null;
         panNumber = upper(panNumber);
         adrcLine1 = clean(adrcLine1);
         adrcLine2 = clean(adrcLine2);
         state = clean(state);
         city = clean(city);
         pincode = clean(pincode);
-        phoneNumber = clean(phoneNumber);
         emailId = emailId == null ? null : emailId.trim().toLowerCase(Locale.ROOT);
         accountNumber = clean(accountNumber);
         ifscCode = upper(ifscCode);

@@ -136,13 +136,19 @@ const AdminRequestDetail = () => {
               <p>
                 User ID: <span className="credential">{decisionResult.userId}</span>
               </p>
-              <p>
-                Temporary password: <span className="credential">{decisionResult.temporaryPassword}</span>
-              </p>
-              <p className="hint">
-                Note these down and pass them to the applicant now. The password is stored only in hashed form,
-                so it cannot be shown again.
-              </p>
+              {decisionResult.temporaryPassword ? (
+                <>
+                  <p>
+                    Temporary password: <span className="credential">{decisionResult.temporaryPassword}</span>
+                  </p>
+                  <p className="hint">
+                    Note these down and pass them to the applicant now. The password is stored only in hashed form,
+                    so it cannot be shown again.
+                  </p>
+                </>
+              ) : (
+                <p className="hint">The applicant chose their own password while registering.</p>
+              )}
             </div>
           )}
           <button onClick={() => navigate("/admin")} className="btn btn-primary">

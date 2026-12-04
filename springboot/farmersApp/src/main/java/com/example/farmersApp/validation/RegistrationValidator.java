@@ -21,6 +21,8 @@ public final class RegistrationValidator {
     // ADMIN accounts can never be created through self registration.
     private static final Set<String> ALLOWED_ROLES = Set.of("FARMER", "USER", "DELIVERY");
 
+    private static final int MIN_PASSWORD_LENGTH = 8;
+    private static final int MAX_PASSWORD_LENGTH = 128;
     private static final int MAX_NAME_LENGTH = 100;
     private static final int MAX_TEXT_LENGTH = 200;
 
@@ -38,6 +40,9 @@ public final class RegistrationValidator {
         }
         if (!ALLOWED_ROLES.contains(request.getRole())) {
             return "Role must be FARMER, USER or DELIVERY.";
+        }
+        if (request.registersAsBuyer()) {
+            return validateBuyer(request);
         }
         if (isBlank(request.getFirstName()) || request.getFirstName().length() > MAX_NAME_LENGTH) {
             return "First name is required (maximum " + MAX_NAME_LENGTH + " characters).";
@@ -75,6 +80,24 @@ public final class RegistrationValidator {
         }
         if (isBlank(request.getIfscCode()) || !IFSC.matcher(request.getIfscCode()).matches()) {
             return "IFSC code must be in the format ABCD0123456.";
+        }
+        return null;
+    }
+
+    // A buyer only needs a name, a phone number and a password.
+    private static String validateBuyer(RegistrationRequest request) {
+        if (isBlank(request.getFirstName()) || request.getFirstName().length() > MAX_NAME_LENGTH) {
+            return "First name is required (maximum " + MAX_NAME_LENGTH + " characters).";
+        }
+        if (isBlank(request.getLastName()) || request.getLastName().length() > MAX_NAME_LENGTH) {
+            return "Last name is required (maximum " + MAX_NAME_LENGTH + " characters).";
+        }
+        if (isBlank(request.getPhoneNumber()) || !PHONE.matcher(request.getPhoneNumber()).matches()) {
+            return "Phone number must contain 10 to 15 digits (a leading + is allowed).";
+        }
+        String password = request.getPassword();
+        if (password == null || password.length() < MIN_PASSWORD_LENGTH || password.length() > MAX_PASSWORD_LENGTH) {
+            return "Password must be " + MIN_PASSWORD_LENGTH + " to " + MAX_PASSWORD_LENGTH + " characters long.";
         }
         return null;
     }

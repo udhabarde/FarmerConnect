@@ -1,6 +1,7 @@
 package com.example.farmersApp.models;
 
 import com.example.farmersApp.enums.VerificationStatus;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -55,5 +56,11 @@ public class Registration {
 
     @Column(length = 1000)
     private String remarks;
+
+    // Only set for buyers, who choose their own password while registering. It is the PBKDF2 hash, kept until
+    // the account is created in masterDb, and never returned by the API.
+    @JsonIgnore
+    @Column(name = "hashed_password")
+    private String hashedPassword;
 
 }

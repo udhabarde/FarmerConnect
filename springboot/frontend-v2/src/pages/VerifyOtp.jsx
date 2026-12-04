@@ -14,7 +14,7 @@ const VerifyOtp = () => {
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [verified, setVerified] = useState(false);
+  const [result, setResult] = useState(null);
 
   if (!requestId) {
     return (
@@ -37,8 +37,7 @@ const VerifyOtp = () => {
     setLoading(true);
     setError("");
     try {
-      await verifyOtp(requestId, otp);
-      setVerified(true);
+      setResult(await verifyOtp(requestId, otp));
     } catch (err) {
       setError(err.message || "Failed to verify OTP.");
     }
@@ -48,7 +47,7 @@ const VerifyOtp = () => {
   return (
     <div className="form-page">
       <h2>OTP Verification</h2>
-      {!verified ? (
+      {!result ? (
         <>
           <p>
             Enter the OTP sent to your mobile number: <strong>{phoneNumber}</strong>
@@ -76,15 +75,27 @@ const VerifyOtp = () => {
       ) : (
         <>
           <div className="success">OTP verified successfully!</div>
-          <div className="success-box">
-            <h3>Registration Submitted!</h3>
-            <p>Your Request ID is:</p>
-            <p className="request-id">{requestId}</p>
-            <p>Please save this ID to check your registration status later.</p>
-            <button onClick={() => navigate("/")} className="btn btn-primary">
-              Go to Home
-            </button>
-          </div>
+          {result.userId ? (
+            <div className="success-box">
+              <h3>Your account is ready</h3>
+              <p>Your User ID is:</p>
+              <p className="request-id">{result.userId}</p>
+              <p>Log in with this User ID and the password you chose. Please note the ID down.</p>
+              <button onClick={() => navigate("/login")} className="btn btn-primary">
+                Log in
+              </button>
+            </div>
+          ) : (
+            <div className="success-box">
+              <h3>Registration Submitted!</h3>
+              <p>Your Request ID is:</p>
+              <p className="request-id">{requestId}</p>
+              <p>Please save this ID to check your registration status later.</p>
+              <button onClick={() => navigate("/")} className="btn btn-primary">
+                Go to Home
+              </button>
+            </div>
+          )}
         </>
       )}
     </div>

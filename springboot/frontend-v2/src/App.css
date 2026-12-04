@@ -344,6 +344,11 @@ textarea.form-input {
   background: var(--field-tint);
 }
 
+.form-note {
+  margin: -0.25rem 0 1rem;
+  font-size: 0.95rem;
+}
+
 .hint {
   display: block;
   margin-top: 0.25rem;

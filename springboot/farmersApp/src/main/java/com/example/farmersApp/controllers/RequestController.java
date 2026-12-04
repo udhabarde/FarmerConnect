@@ -4,10 +4,13 @@ import com.example.farmersApp.dtos.OtpVerificationRequest;
 import com.example.farmersApp.dtos.RegistrationRequest;
 import com.example.farmersApp.dtos.RegistrationResponse;
 import com.example.farmersApp.dtos.RequestStatusResponse;
+import com.example.farmersApp.enums.VerificationStatus;
 import com.example.farmersApp.models.Registration;
+import com.example.farmersApp.services.BuyerAccountService;
 import com.example.farmersApp.services.DocumentService;
 import com.example.farmersApp.services.OtpService;
 import com.example.farmersApp.services.RequestService;
+import com.example.farmersApp.utils.PasswordUtil;
 import com.example.farmersApp.validation.RegistrationValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,11 +37,16 @@ public class RequestController {
     private final RequestService requestService;
     private final OtpService otpService;
     private final DocumentService documentService;
+    private final BuyerAccountService buyerAccountService;
 
-    public RequestController(RequestService requestService, OtpService otpService, DocumentService documentService) {
+    public RequestController(RequestService requestService,
+                             OtpService otpService,
+                             DocumentService documentService,
+                             BuyerAccountService buyerAccountService) {
         this.requestService = requestService;
         this.otpService = otpService;
         this.documentService = documentService;
+        this.buyerAccountService = buyerAccountService;
     }
 
     @PostMapping(value = "/request", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -51,6 +59,13 @@ public class RequestController {
         registrationRequest.setPanDocumentId(null);
         registrationRequest.setBankDocumentId(null);
         registrationRequest.normalize();
+        boolean buyer = registrationRequest.registersAsBuyer();
+
+        // A buyer sends no documents; anything attached is ignored.
+        if (buyer) {
+            panDocument = null;
+            bankDocument = null;
+        }
 
         String validationError = RegistrationValidator.validate(registrationRequest);
         if (validationError != null) {
@@ -102,8 +117,12 @@ public class RequestController {
             registrationRequest.setPanDocumentId(panDocumentId);
             registrationRequest.setBankDocumentId(bankDocumentId);
 
-            savedRegistration = requestService.saveRegistrationWithOtp(
-                    registrationRequest.to(), registrationRequest.getPhoneNumber());
+            Registration registration = registrationRequest.to();
+            if (buyer) {
+                // Only the hash is kept, until the account is created in masterDb.
+                registration.setHashedPassword(PasswordUtil.hash(registrationRequest.getPassword()));
+            }
+            savedRegistration = requestService.saveRegistrationWithOtp(registration, registrationRequest.getPhoneNumber());
         } catch (RuntimeException e) {
             // Do not leave uploaded PDFs behind for a registration that was never created.
             documentService.deleteDocument(panDocumentId);
@@ -169,6 +188,14 @@ public class RequestController {
         Map<String, Object> response = body(true, "OTP verified successfully. Request has been processed.");
         response.put("requestId", processed.getRequestId());
         response.put("status", processed.getVerificationStatus());
+
+        // Buyers have nothing for an admin to review, so their account is created right away.
+        if (RegistrationRequest.BUYER_ROLE.equals(processed.getRole())) {
+            String userId = buyerAccountService.activate(processed);
+            response.put("status", VerificationStatus.APPROVED);
+            response.put("userId", userId);
+            response.put("message", "OTP verified. Your buyer account is ready.");
+        }
         return ResponseEntity.ok(response);
     }
 

@@ -75,6 +75,61 @@ class RegistrationValidatorTest {
         assertTrue(RegistrationValidator.validate(badEmail).contains("email"));
     }
 
+    @Test
+    void buyerNeedsOnlyNamePhoneAndPassword() {
+        RegistrationRequest buyer = RegistrationRequest.builder()
+                .role("user")
+                .firstName(" Sneha ")
+                .lastName("Kulkarni")
+                .phoneNumber("9123456780")
+                .password("secret-pass")
+                .build();
+
+        buyer.normalize();
+
+        assertNull(RegistrationValidator.validate(buyer));
+        assertEquals("USER", buyer.getRole());
+        assertEquals("Sneha", buyer.getFirstName());
+    }
+
+    @Test
+    void buyerWithShortPasswordOrNoPhoneIsRejected() {
+        RegistrationRequest shortPassword = RegistrationRequest.builder()
+                .role("USER").firstName("Sneha").lastName("Kulkarni").phoneNumber("9123456780").password("short").build();
+        shortPassword.normalize();
+        assertTrue(RegistrationValidator.validate(shortPassword).contains("Password"));
+
+        RegistrationRequest noPhone = RegistrationRequest.builder()
+                .role("USER").firstName("Sneha").lastName("Kulkarni").password("secret-pass").build();
+        noPhone.normalize();
+        assertTrue(RegistrationValidator.validate(noPhone).contains("Phone"));
+    }
+
+    @Test
+    void buyerDetailsBeyondNamePhoneAndPasswordAreDropped() {
+        RegistrationRequest buyer = validRequest();
+        buyer.setRole("USER");
+        buyer.setPassword("secret-pass");
+
+        buyer.normalize();
+
+        assertNull(buyer.getPanNumber());
+        assertNull(buyer.getAccountNumber());
+        assertNull(buyer.getAdrcLine1());
+        assertNull(buyer.getEmailId());
+        assertNull(RegistrationValidator.validate(buyer));
+    }
+
+    @Test
+    void passwordSentByAFarmerIsIgnored() {
+        RegistrationRequest farmer = validRequest();
+        farmer.setPassword("secret-pass");
+
+        farmer.normalize();
+
+        assertNull(farmer.getPassword());
+    }
+
     private RegistrationRequest validRequest() {
         return RegistrationRequest.builder()
                 .role("FARMER")

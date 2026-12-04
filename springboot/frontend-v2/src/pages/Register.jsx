@@ -1,8 +1,17 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import FormField from "../components/FormField";
+import LocationFields from "../components/LocationFields";
 import { getRequestStatusByPan, submitRegistration } from "../services/api";
-import { isValidPan, normalizeRegistration, validatePdf, validateRegistration } from "../utils/validation";
+import {
+  isBuyer,
+  isValidPan,
+  MIN_PASSWORD_LENGTH,
+  normalizeRegistration,
+  toPayload,
+  validatePdf,
+  validateRegistration,
+} from "../utils/validation";
 
 // A PAN in one of these states cannot be registered again (rejected / failed requests can).
 const BLOCKING_STATUSES = ["PENDING", "VERIFIED", "APPROVED"];
@@ -21,6 +30,8 @@ const EMPTY_FORM = {
   emailId: "",
   accountNumber: "",
   ifscCode: "",
+  password: "",
+  confirmPassword: "",
 };
 
 const Register = () => {
@@ -35,10 +46,24 @@ const Register = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const buyer = isBuyer(form.role);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
     setFieldErrors((prev) => ({ ...prev, [name]: "" }));
+  };
+
+  // Switching role keeps what was typed (name, phone) but clears old messages.
+  const handleRoleChange = (e) => {
+    handleChange(e);
+    setFieldErrors({});
+    setError("");
+  };
+
+  const handleLocationChange = (patch) => {
+    setForm((prev) => ({ ...prev, ...patch }));
+    setFieldErrors((prev) => ({ ...prev, ...Object.fromEntries(Object.keys(patch).map((key) => [key, ""])) }));
   };
 
   const handlePanBlur = async () => {
@@ -72,9 +97,10 @@ const Register = () => {
 
     const values = normalizeRegistration(form);
     const errors = validateRegistration(values);
-    if (fieldErrors.panNumber && !errors.panNumber) errors.panNumber = fieldErrors.panNumber;
+    if (!buyer && fieldErrors.panNumber && !errors.panNumber) errors.panNumber = fieldErrors.panNumber;
     setFieldErrors(errors);
-    if (Object.values(errors).some(Boolean) || panDocError || bankDocError) {
+    const documentProblem = !buyer && (panDocError || bankDocError);
+    if (Object.values(errors).some(Boolean) || documentProblem) {
       setError("Please fix the highlighted problems before submitting.");
       return;
     }
@@ -82,9 +108,11 @@ const Register = () => {
     setLoading(true);
     try {
       const formData = new FormData();
-      formData.append("registration", new Blob([JSON.stringify(values)], { type: "application/json" }));
-      if (panDocument) formData.append("panDocument", panDocument);
-      if (bankDocument) formData.append("bankDocument", bankDocument);
+      formData.append("registration", new Blob([JSON.stringify(toPayload(values))], { type: "application/json" }));
+      if (!buyer) {
+        if (panDocument) formData.append("panDocument", panDocument);
+        if (bankDocument) formData.append("bankDocument", bankDocument);
+      }
 
       const data = await submitRegistration(formData);
       navigate("/verify-otp", { state: { requestId: data.requestId, phoneNumber: values.phoneNumber } });
@@ -107,86 +135,126 @@ const Register = () => {
 
   return (
     <div className="form-page">
-      <h2>New registration</h2>
+      <h2>{buyer ? "Create a buyer account" : "New registration"}</h2>
       {error && <div className="error">{error}</div>}
 
       <form onSubmit={handleSubmit} noValidate>
         <fieldset className="form-section">
           <legend>About you</legend>
-          <FormField label="Role" name="role">
-            <select id="field-role" name="role" value={form.role} onChange={handleChange} className="form-input">
+          <FormField label="I am registering as" name="role">
+            <select id="field-role" name="role" value={form.role} onChange={handleRoleChange} className="form-input">
               <option value="FARMER">Farmer (I grow and sell produce)</option>
               <option value="USER">Buyer</option>
               <option value="DELIVERY">Delivery partner</option>
             </select>
           </FormField>
+          <p className="muted form-note">
+            {buyer
+              ? "Buyers only need a name, a phone number and a password. Your account is ready as soon as you confirm the OTP."
+              : "Our team checks your details before your account is approved."}
+          </p>
 
           <div className="form-grid">
             {field("firstName", "First name", { type: "text", maxLength: 100 })}
             {field("lastName", "Last name", { type: "text", maxLength: 100 })}
           </div>
 
-          {field("panNumber", "PAN number", {
-            type: "text",
-            maxLength: 10,
-            placeholder: "ABCDE1234F",
-            onBlur: handlePanBlur,
-            hint: panChecking ? "Checking PAN..." : undefined,
-          })}
+          {!buyer && (
+            <>
+              {field("panNumber", "PAN number", {
+                type: "text",
+                maxLength: 10,
+                placeholder: "ABCDE1234F",
+                onBlur: handlePanBlur,
+                hint: panChecking ? "Checking PAN..." : undefined,
+              })}
 
-          <FormField label="PAN document (PDF, up to 3 MB)" name="panDocument" error={panDocError}
-            hint={panDocument ? `Selected: ${panDocument.name}` : undefined}>
-            <input
-              id="field-panDocument"
-              type="file"
-              accept="application/pdf"
-              className="form-input form-file"
-              onChange={handleFileChange(setPanDocument, setPanDocError)}
-            />
-          </FormField>
-
+              <FormField
+                label="PAN document (PDF, up to 3 MB)"
+                name="panDocument"
+                error={panDocError}
+                hint={panDocument ? `Selected: ${panDocument.name}` : undefined}
+              >
+                <input
+                  id="field-panDocument"
+                  type="file"
+                  accept="application/pdf"
+                  className="form-input form-file"
+                  onChange={handleFileChange(setPanDocument, setPanDocError)}
+                />
+              </FormField>
+            </>
+          )}
         </fieldset>
 
-        <fieldset className="form-section">
-          <legend>Address</legend>
-          {field("adrcLine1", "Address line 1", { type: "text", maxLength: 200 })}
-          {field("adrcLine2", "Address line 2", { type: "text", maxLength: 200 })}
-          <div className="form-grid form-grid-3">
-            {field("city", "City", { type: "text", maxLength: 100 })}
-            {field("state", "State", { type: "text", maxLength: 100 })}
-            {field("pincode", "Pincode", { type: "text", inputMode: "numeric", maxLength: 6 })}
-          </div>
-        </fieldset>
+        {!buyer && (
+          <fieldset className="form-section">
+            <legend>Address</legend>
+            {field("adrcLine1", "Address line 1", { type: "text", maxLength: 200 })}
+            {field("adrcLine2", "Address line 2", { type: "text", maxLength: 200 })}
+            <LocationFields values={form} errors={fieldErrors} onChange={handleLocationChange} />
+          </fieldset>
+        )}
 
         <fieldset className="form-section">
           <legend>Contact</legend>
           <div className="form-grid">
-            {field("phoneNumber", "Phone number", { type: "tel", maxLength: 16, placeholder: "9876543210" })}
-            {field("emailId", "Email", { type: "email", maxLength: 200 })}
+            {field("phoneNumber", "Phone number", {
+              type: "tel",
+              maxLength: 16,
+              placeholder: "9876543210",
+              hint: buyer ? "We send the OTP to this number." : undefined,
+            })}
+            {!buyer && field("emailId", "Email", { type: "email", maxLength: 200 })}
           </div>
         </fieldset>
 
-        <fieldset className="form-section">
-          <legend>Bank details</legend>
-          <div className="form-grid">
-            {field("accountNumber", "Account number", { type: "text", inputMode: "numeric", maxLength: 18 })}
-            {field("ifscCode", "IFSC code", { type: "text", maxLength: 11, placeholder: "SBIN0001234" })}
-          </div>
+        {buyer && (
+          <fieldset className="form-section">
+            <legend>Password</legend>
+            <div className="form-grid">
+              {field("password", "Password", {
+                type: "password",
+                autoComplete: "new-password",
+                maxLength: 128,
+                hint: `At least ${MIN_PASSWORD_LENGTH} characters.`,
+              })}
+              {field("confirmPassword", "Repeat password", {
+                type: "password",
+                autoComplete: "new-password",
+                maxLength: 128,
+              })}
+            </div>
+          </fieldset>
+        )}
 
-          <FormField label="Bank document (PDF, up to 3 MB)" name="bankDocument" error={bankDocError}
-            hint={bankDocument ? `Selected: ${bankDocument.name}` : undefined}>
-            <input
-              id="field-bankDocument"
-              type="file"
-              accept="application/pdf"
-              className="form-input form-file"
-              onChange={handleFileChange(setBankDocument, setBankDocError)}
-            />
-          </FormField>
-        </fieldset>
+        {!buyer && (
+          <fieldset className="form-section">
+            <legend>Bank details</legend>
+            <div className="form-grid">
+              {field("accountNumber", "Account number", { type: "text", inputMode: "numeric", maxLength: 18 })}
+              {field("ifscCode", "IFSC code", { type: "text", maxLength: 11, placeholder: "SBIN0001234" })}
+            </div>
+
+            <FormField
+              label="Bank document (PDF, up to 3 MB)"
+              name="bankDocument"
+              error={bankDocError}
+              hint={bankDocument ? `Selected: ${bankDocument.name}` : undefined}
+            >
+              <input
+                id="field-bankDocument"
+                type="file"
+                accept="application/pdf"
+                className="form-input form-file"
+                onChange={handleFileChange(setBankDocument, setBankDocError)}
+              />
+            </FormField>
+          </fieldset>
+        )}
 
         <button type="submit" className="btn btn-accent" disabled={loading}>
-          {loading ? "Submitting..." : "Submit registration"}
+          {loading ? "Submitting..." : buyer ? "Create account" : "Submit registration"}
         </button>
       </form>
     </div>
