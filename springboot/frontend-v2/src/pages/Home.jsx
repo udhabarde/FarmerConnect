@@ -1,4 +1,5 @@
 
+import Icon from "../components/Icon";
 import { Link } from "react-router-dom";
 
 const Home = () => {
@@ -65,7 +66,9 @@ const Home = () => {
         <div className="fc-steps">
           <article className="fc-step-card">
             <div className="fc-step-number">01</div>
-            <div className="fc-step-icon" aria-hidden="true">♧</div>
+            <div className="fc-step-icon">
+              <Icon name="userPlus" size={25} />
+            </div>
             <h3>Register</h3>
             <p>
               Create your account and submit your details
@@ -75,7 +78,9 @@ const Home = () => {
 
           <article className="fc-step-card">
             <div className="fc-step-number">02</div>
-            <div className="fc-step-icon" aria-hidden="true">▧</div>
+            <div className="fc-step-icon">
+              <Icon name="package" size={25} />
+            </div>
             <h3>List your produce</h3>
             <p>
               Add your agricultural products, quantities
@@ -85,7 +90,9 @@ const Home = () => {
 
           <article className="fc-step-card">
             <div className="fc-step-number">03</div>
-            <div className="fc-step-icon" aria-hidden="true">↗</div>
+            <div className="fc-step-icon">
+              <Icon name="handshake" size={25} /> 
+            </div>
             <h3>Connect with buyers</h3>
             <p>
               Receive orders and sell your harvest directly
