@@ -1044,3 +1044,437 @@ textarea.form-input {
   justify-content: space-between;
   gap: 1rem;
 }
+
+/* ==========================================
+   FARMER CONNECT — HOMEPAGE REDESIGN
+   ========================================== */
+
+.fc-home {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 28px 64px;
+}
+
+/* HERO */
+
+.fc-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 52px;
+  padding: 24px 0 72px;
+}
+
+.fc-hero-content {
+  max-width: 550px;
+}
+
+.fc-eyebrow {
+  display: inline-block;
+  margin-bottom: 18px;
+  color: var(--marigold-dark);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+
+.fc-hero h1 {
+  max-width: 550px;
+  margin-bottom: 22px;
+  color: var(--field-dark);
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 4.5vw, 4.2rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+.fc-hero h1 span {
+  color: var(--field);
+}
+
+.fc-hero-description {
+  max-width: 490px;
+  margin-bottom: 28px;
+  color: var(--muted);
+  font-size: 1.12rem;
+  line-height: 1.8;
+}
+
+.fc-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.fc-button {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 21px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    transform var(--transition-fast),
+    background-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.fc-button:hover {
+  transform: translateY(-2px);
+}
+
+.fc-button-primary {
+  background: var(--field);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+.fc-button-primary:hover {
+  background: var(--field-dark);
+  color: #fff;
+  box-shadow: var(--shadow-md);
+}
+
+.fc-button-secondary {
+  background: transparent;
+  color: var(--field);
+  border-color: var(--line-strong);
+}
+
+.fc-button-secondary:hover {
+  background: var(--field-tint);
+  color: var(--field-dark);
+}
+
+.fc-hero-note {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 25px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.fc-note-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--field-tint);
+  color: var(--field);
+  font-weight: 700;
+}
+
+/* HERO IMAGE */
+
+.fc-hero-visual {
+  position: relative;
+  min-width: 0;
+}
+
+.fc-farmer-image {
+  display: block;
+  width: 100%;
+  height: 460px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+}
+
+.fc-image-caption {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--field-dark);
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+.fc-caption-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--field);
+}
+
+/* HOW IT WORKS */
+
+.fc-how-section {
+  padding: 64px 0;
+  border-top: 1px solid var(--line);
+}
+
+.fc-section-heading {
+  max-width: 650px;
+  margin: 0 auto 38px;
+  text-align: center;
+}
+
+.fc-section-heading h2,
+.fc-produce-content h2,
+.fc-final-cta h2 {
+  margin-bottom: 14px;
+  color: var(--field-dark);
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  line-height: 1.25;
+}
+
+.fc-section-heading p {
+  color: var(--muted);
+}
+
+.fc-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.fc-step-card {
+  position: relative;
+  min-height: 230px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--transition-normal),
+    box-shadow var(--transition-normal);
+}
+
+.fc-step-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.fc-step-number {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  color: var(--line-strong);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.fc-step-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 23px;
+  border-radius: 13px;
+  background: var(--field-tint);
+  color: var(--field);
+  font-size: 1.5rem;
+}
+
+.fc-step-card h3 {
+  margin-bottom: 10px;
+  color: var(--field-dark);
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+}
+
+.fc-step-card p {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 0.97rem;
+  line-height: 1.7;
+}
+
+/* PRODUCE SECTION */
+
+.fc-produce-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 48px;
+  padding: 44px;
+  border-radius: var(--radius-xl);
+  background: var(--surface-soft);
+}
+
+.fc-produce-image {
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+
+.fc-produce-image img {
+  display: block;
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  transition: transform 350ms ease;
+}
+
+.fc-produce-image:hover img {
+  transform: scale(1.04);
+}
+
+.fc-produce-content p {
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.8;
+}
+
+.fc-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--field);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.fc-text-link:hover {
+  color: var(--field-dark);
+  text-decoration: underline;
+}
+
+/* FINAL CTA */
+
+.fc-final-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  margin-top: 64px;
+  padding: 42px 46px;
+  border-radius: var(--radius-xl);
+  background: var(--field-dark);
+  color: #fff;
+}
+
+.fc-final-cta h2 {
+  max-width: 580px;
+  color: #fff;
+}
+
+.fc-final-cta p {
+  max-width: 580px;
+  margin-bottom: 0;
+  color: #e0eadf;
+}
+
+.fc-eyebrow-light {
+  color: #f1cf70;
+}
+
+.fc-button-yellow {
+  flex-shrink: 0;
+  background: var(--marigold);
+  color: var(--field-dark);
+}
+
+.fc-button-yellow:hover {
+  background: #f0bf43;
+  color: var(--field-dark);
+  box-shadow: var(--shadow-md);
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 900px) {
+  .fc-hero {
+    gap: 30px;
+  }
+
+  .fc-farmer-image {
+    height: 390px;
+  }
+
+  .fc-produce-section {
+    gap: 28px;
+    padding: 30px;
+  }
+}
+
+@media (max-width: 680px) {
+  .fc-home {
+    padding: 28px 18px 42px;
+  }
+
+  .fc-hero {
+    grid-template-columns: 1fr;
+    gap: 30px;
+    padding: 15px 0 48px;
+  }
+
+  .fc-hero h1 {
+    font-size: clamp(2.35rem, 10vw, 3.2rem);
+  }
+
+  .fc-hero-description {
+    font-size: 1rem;
+  }
+
+  .fc-hero-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .fc-button {
+    width: 100%;
+  }
+
+  .fc-farmer-image {
+    height: 330px;
+  }
+
+  .fc-how-section {
+    padding: 44px 0;
+  }
+
+  .fc-section-heading {
+    text-align: left;
+    margin-bottom: 26px;
+  }
+
+  .fc-steps {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .fc-step-card {
+    min-height: auto;
+    padding: 23px;
+  }
+
+  .fc-produce-section {
+    grid-template-columns: 1fr;
+    gap: 25px;
+    padding: 20px;
+  }
+
+  .fc-produce-image img {
+    height: 230px;
+  }
+
+  .fc-final-cta {
+    align-items: stretch;
+    flex-direction: column;
+    margin-top: 42px;
+    padding: 28px 23px;
+  }
+}

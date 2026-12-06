@@ -1,48 +1,144 @@
+
 import { Link } from "react-router-dom";
 
-// Decorative: rows of crops running to a low sun.
-const FieldArt = () => (
-  <svg className="hero-art" viewBox="0 0 480 360" role="img" aria-label="Rows of crops in a field at sunrise">
-    <rect width="480" height="360" fill="#e4eedb" />
-    <circle cx="350" cy="120" r="46" fill="#e3a81b" />
-    <path d="M0 170 Q120 140 240 165 T480 150 V360 H0Z" fill="#9cc08a" />
-    <path d="M0 215 Q140 185 260 210 T480 200 V360 H0Z" fill="#5f9a56" />
-    <path d="M0 265 Q150 238 270 260 T480 252 V360 H0Z" fill="#2f7a3e" />
-    <path d="M0 315 Q160 292 280 310 T480 304 V360 H0Z" fill="#1e5631" />
-    <g stroke="#153f23" strokeWidth="2" strokeLinecap="round" opacity="0.55">
-      <path d="M60 330l40-26M130 335l52-34M210 335l60-34M300 335l70-34M390 335l60-32" />
-    </g>
-  </svg>
-);
+const Home = () => {
+  return (
+    <main className="fc-home">
+      {/* HERO SECTION */}
+      <section className="fc-hero">
+        <div className="fc-hero-content">
+          <span className="fc-eyebrow">
+            GROW · CONNECT · PROSPER
+          </span>
 
-const Home = () => (
-  <div className="hero">
-    <div className="hero-top">
-      <div>
-        <h1>Sell your harvest directly to buyers.</h1>
-        <p className="hero-lead">
-          Register once, get checked by our team, then list what you grow. Buyers deal with you, not with a chain of
-          middlemen.
-        </p>
-      </div>
-      <FieldArt />
-    </div>
+          <h1>
+            Your harvest deserves a <span>bigger market.</span>
+          </h1>
 
-    <div className="stalls">
-      <Link to="/register" className="stall stall-main">
-        <span className="stall-title">New registration</span>
-        <span className="stall-text">Farmers, buyers and delivery partners start here.</span>
-      </Link>
-      <Link to="/login" className="stall">
-        <span className="stall-title">Log in</span>
-        <span className="stall-text">Already approved? Use the user ID we gave you.</span>
-      </Link>
-      <Link to="/registration-status" className="stall">
-        <span className="stall-title">Check registration status</span>
-        <span className="stall-text">Enter your PAN to see where your request stands.</span>
-      </Link>
-    </div>
-  </div>
-);
+          <p className="fc-hero-description">
+            Connect directly with buyers, showcase your produce
+            and bring your harvest to a wider market.
+            Farmer Connect makes the journey simpler.
+          </p>
+
+          <div className="fc-hero-actions">
+            <Link to="/register" className="fc-button fc-button-primary">
+              Get started
+              <span aria-hidden="true">→</span>
+            </Link>
+
+            <Link to="/login" className="fc-button fc-button-secondary">
+              Already registered? Log in
+            </Link>
+          </div>
+
+          <div className="fc-hero-note">
+            <span className="fc-note-icon" aria-hidden="true">✓</span>
+            Registration reviewed by our team
+          </div>
+        </div>
+
+        <div className="fc-hero-visual">
+          <img
+            src="/images/farmer-hero.png"
+            alt="Indian farmer holding a basket of freshly harvested vegetables"
+            className="fc-farmer-image"
+          />
+
+          <div className="fc-image-caption">
+            <span className="fc-caption-dot" />
+            Fresh from the farm
+          </div>
+        </div>
+      </section>
+
+      {/* HOW IT WORKS */}
+      <section className="fc-how-section">
+        <div className="fc-section-heading">
+          <span className="fc-eyebrow">SIMPLE BY DESIGN</span>
+          <h2>From farm to buyer, in three steps.</h2>
+          <p>
+            A straightforward way to bring farmers and buyers together.
+          </p>
+        </div>
+
+        <div className="fc-steps">
+          <article className="fc-step-card">
+            <div className="fc-step-number">01</div>
+            <div className="fc-step-icon" aria-hidden="true">♧</div>
+            <h3>Register</h3>
+            <p>
+              Create your account and submit your details
+              for verification.
+            </p>
+          </article>
+
+          <article className="fc-step-card">
+            <div className="fc-step-number">02</div>
+            <div className="fc-step-icon" aria-hidden="true">▧</div>
+            <h3>List your produce</h3>
+            <p>
+              Add your agricultural products, quantities
+              and prices.
+            </p>
+          </article>
+
+          <article className="fc-step-card">
+            <div className="fc-step-number">03</div>
+            <div className="fc-step-icon" aria-hidden="true">↗</div>
+            <h3>Connect with buyers</h3>
+            <p>
+              Receive orders and sell your harvest directly
+              through the marketplace.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      {/* FRESH PRODUCE SECTION */}
+      <section className="fc-produce-section">
+        <div className="fc-produce-image">
+          <img
+            src="/images/tomato.jpg"
+            alt="Freshly harvested red tomatoes"
+            loading="lazy"
+          />
+        </div>
+
+        <div className="fc-produce-content">
+          <span className="fc-eyebrow">FRESH FROM THE FIELD</span>
+          <h2>Good produce deserves to be seen.</h2>
+          <p>
+            Give your harvest a place in the marketplace.
+            Showcase your products and help buyers discover
+            fresh agricultural produce.
+          </p>
+
+          <Link to="/register" className="fc-text-link">
+            Join Farmer Connect <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+      </section>
+
+      {/* FINAL CALL TO ACTION */}
+      <section className="fc-final-cta">
+        <div>
+          <span className="fc-eyebrow fc-eyebrow-light">
+            YOUR JOURNEY STARTS HERE
+          </span>
+          <h2>Ready to connect with your market?</h2>
+          <p>
+            Join Farmer Connect and take the next step
+            towards reaching buyers directly.
+          </p>
+        </div>
+
+        <Link to="/register" className="fc-button fc-button-yellow">
+          Register now <span aria-hidden="true">→</span>
+        </Link>
+      </section>
+    </main>
+  );
+};
 
 export default Home;
