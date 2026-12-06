@@ -9,7 +9,11 @@ const ProductCard = ({ product }) => (
       <ProductImage key={`${product.productId}-${product.updatedAt}`} productId={product.productId} alt={product.name} />
     </div>
     <div className="crate-body">
-      <p className="crate-category">{product.category}</p>
+      <p className="crate-category">
+        {product.productType && product.productType !== product.category
+          ? `${product.category} · ${product.productType}`
+          : product.category}
+      </p>
       <h3 className="crate-name">{product.name}</h3>
       <div className="crate-stamp">
         <span className="crate-price">{formatRupees(product.price)}</span>

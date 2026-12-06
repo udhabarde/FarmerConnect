@@ -41,30 +41,30 @@ public class RegistrationRequest {
     // Buyers choose their own password. Everyone else gets a temporary one when the admin approves.
     private String password;
 
-    /** Buyers register with just a name, phone number and password. */
+    /** Buyers register with a name, phone number, email, address and password (no PAN, bank or documents). */
     public boolean registersAsBuyer() {
         return BUYER_ROLE.equals(role);
     }
 
     /**
-     * Trims text fields and puts PAN / IFSC / role / email in their canonical form. For a buyer it also drops
-     * everything except name, phone and password, so extra data sent by a client is never stored; for everyone
-     * else a password sent by the client is ignored.
+     * Trims text fields and puts PAN / IFSC / role / email in their canonical form. For a buyer it also drops the
+     * PAN and bank details, so extra data sent by a client is never stored; for everyone else a password sent by
+     * the client is ignored.
      */
     public void normalize() {
         role = role == null || role.isBlank() ? "FARMER" : role.trim().toUpperCase(Locale.ROOT);
         firstName = clean(firstName);
         lastName = clean(lastName);
         phoneNumber = clean(phoneNumber);
+        adrcLine1 = clean(adrcLine1);
+        adrcLine2 = clean(adrcLine2);
+        state = clean(state);
+        city = clean(city);
+        pincode = clean(pincode);
+        emailId = emailId == null ? null : emailId.trim().toLowerCase(Locale.ROOT);
 
         if (registersAsBuyer()) {
             panNumber = null;
-            adrcLine1 = null;
-            adrcLine2 = null;
-            state = null;
-            city = null;
-            pincode = null;
-            emailId = null;
             accountNumber = null;
             ifscCode = null;
             return;
@@ -72,12 +72,6 @@ public class RegistrationRequest {
 
         password = null;
         panNumber = upper(panNumber);
-        adrcLine1 = clean(adrcLine1);
-        adrcLine2 = clean(adrcLine2);
-        state = clean(state);
-        city = clean(city);
-        pincode = clean(pincode);
-        emailId = emailId == null ? null : emailId.trim().toLowerCase(Locale.ROOT);
         accountNumber = clean(accountNumber);
         ifscCode = upper(ifscCode);
     }

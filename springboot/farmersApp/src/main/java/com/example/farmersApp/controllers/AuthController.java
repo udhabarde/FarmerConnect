@@ -5,7 +5,9 @@ import com.example.farmersApp.dtos.FarmerProfileResponse;
 import com.example.farmersApp.dtos.PasswordChangeRequest;
 import com.example.farmersApp.dtos.PasswordChangeResponse;
 import com.example.farmersApp.dtos.UserLoginRequest;
+import com.example.farmersApp.dtos.ProfileAddressRequest;
 import com.example.farmersApp.services.AdminAuthService;
+import com.example.farmersApp.services.ProfileService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,8 +24,11 @@ public class AuthController {
 
     private final AdminAuthService adminAuthService;
 
-    public AuthController(AdminAuthService adminAuthService) {
+    private final ProfileService profileService;
+
+    public AuthController(AdminAuthService adminAuthService, ProfileService profileService) {
         this.adminAuthService = adminAuthService;
+        this.profileService = profileService;
     }
 
     @PostMapping("/login")
@@ -37,6 +42,17 @@ public class AuthController {
     @GetMapping("/profile")
     public ResponseEntity<FarmerProfileResponse> profile(
             @RequestAttribute("authenticatedUserId") String userId) {
+        return adminAuthService.getFarmerProfile(userId)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    /** Changes the address saved on the logged-in account (any role except administrator). */
+    @PutMapping("/profile")
+    public ResponseEntity<FarmerProfileResponse> updateAddress(
+            @RequestAttribute("authenticatedUserId") String userId,
+            @RequestBody(required = false) ProfileAddressRequest request) {
+        profileService.updateAddress(userId, request);
         return adminAuthService.getFarmerProfile(userId)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());

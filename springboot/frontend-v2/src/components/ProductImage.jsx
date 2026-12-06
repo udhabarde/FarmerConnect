@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
-import { getProductImage } from "../services/api";
+import { getProductImage, getProductImageById } from "../services/api";
 import Icon from "./Icon";
 
 // The image endpoint needs the login token, so the picture is fetched as a Blob and shown from an object URL.
 // Give the component a new `key` (for example the product's updatedAt) to make it reload after an edit.
-const ProductImage = ({ productId, alt }) => {
+// Without an imageId it shows the product's main photo; with one it shows that specific photo.
+const ProductImage = ({ productId, imageId, alt }) => {
   const [src, setSrc] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
     let objectUrl = null;
 
-    getProductImage(productId)
+    (imageId ? getProductImageById(productId, imageId) : getProductImage(productId))
       .then((blob) => {
         if (cancelled) return;
         objectUrl = URL.createObjectURL(blob);
@@ -25,7 +26,7 @@ const ProductImage = ({ productId, alt }) => {
       cancelled = true;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [productId]);
+  }, [productId, imageId]);
 
   if (!src) {
     return (

@@ -64,7 +64,7 @@ public class MasterProvisioningService {
             hashedPassword = PasswordUtil.hash(plainPassword);
         }
 
-        // Only create the rows the registration has data for. A buyer has no address, documents or bank details.
+        // Only create the rows the registration has data for. A buyer has an address but no documents or bank details.
         String addressNumber = null;
         if (hasText(registration.getAdrcLine1())) {
             addressNumber = PasswordUtil.generateRefId("ADDR-");
@@ -106,6 +106,7 @@ public class MasterProvisioningService {
                 .userId(userId)
                 .role(role)
                 .panNumber(registration.getPanNumber())
+                .fullName(role == Roles.USER ? fullName(registration) : null)
                 .hashedPassword(hashedPassword)
                 .documentNumber(documentNumber)
                 .addressNumber(addressNumber)
@@ -136,6 +137,12 @@ public class MasterProvisioningService {
                 .build());
 
         return new ProvisionResult(userId, plainPassword);
+    }
+
+    private static String fullName(Registration registration) {
+        String name = ((registration.getFirstName() == null ? "" : registration.getFirstName().trim()) + " "
+                + (registration.getLastName() == null ? "" : registration.getLastName().trim())).trim();
+        return name.isEmpty() ? null : name;
     }
 
     private static boolean hasText(String value) {

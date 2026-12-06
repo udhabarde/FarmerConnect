@@ -40,6 +40,19 @@ const PATHS = {
       <path d="M14 8l4 4-4 4M18 12H9" />
     </>
   ),
+  cart: (
+    <>
+      <path d="M3 4h2.5l2 11h10l2-8H7" />
+      <circle cx="9" cy="19" r="1.4" />
+      <circle cx="17" cy="19" r="1.4" />
+    </>
+  ),
+  receipt: (
+    <>
+      <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" />
+      <path d="M9 8h6M9 12h6" />
+    </>
+  ),
   plus: <path d="M12 5v14M5 12h14" />,
   image: (
     <>

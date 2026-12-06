@@ -5,8 +5,13 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import AdminDashboard from "./pages/AdminDashboard";
 import Login from "./pages/AdminLogin";
 import AdminRequestDetail from "./pages/AdminRequestDetail";
+import Browse from "./pages/dashboard/Browse";
+import Cart from "./pages/dashboard/Cart";
 import ChangePassword from "./pages/dashboard/ChangePassword";
+import OrderDetail from "./pages/dashboard/OrderDetail";
+import Orders from "./pages/dashboard/Orders";
 import Overview from "./pages/dashboard/Overview";
+import ProductDetail from "./pages/dashboard/ProductDetail";
 import ProductForm from "./pages/dashboard/ProductForm";
 import Products from "./pages/dashboard/Products";
 import Profile from "./pages/dashboard/Profile";
@@ -19,6 +24,8 @@ import "./App.css";
 const ADMIN = ["ADMIN"];
 const MEMBERS = ["FARMER", "USER", "DELIVERY"];
 const FARMER = ["FARMER"];
+const BUYER = ["USER"];
+const ORDER_USERS = ["USER", "FARMER"];
 
 function App() {
   return (
@@ -78,6 +85,46 @@ function App() {
               element={
                 <ProtectedRoute roles={FARMER}>
                   <ProductForm />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="browse"
+              element={
+                <ProtectedRoute roles={BUYER}>
+                  <Browse />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="browse/:id"
+              element={
+                <ProtectedRoute roles={BUYER}>
+                  <ProductDetail />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="cart"
+              element={
+                <ProtectedRoute roles={BUYER}>
+                  <Cart />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="orders"
+              element={
+                <ProtectedRoute roles={ORDER_USERS}>
+                  <Orders />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="orders/:id"
+              element={
+                <ProtectedRoute roles={ORDER_USERS}>
+                  <OrderDetail />
                 </ProtectedRoute>
               }
             />

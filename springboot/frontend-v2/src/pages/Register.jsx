@@ -150,7 +150,7 @@ const Register = () => {
           </FormField>
           <p className="muted form-note">
             {buyer
-              ? "Buyers only need a name, a phone number and a password. Your account is ready as soon as you confirm the OTP."
+              ? "Buyers need a name, contact details, an address and a password. Your account is ready as soon as you confirm the OTP."
               : "Our team checks your details before your account is approved."}
           </p>
 
@@ -187,14 +187,12 @@ const Register = () => {
           )}
         </fieldset>
 
-        {!buyer && (
-          <fieldset className="form-section">
-            <legend>Address</legend>
-            {field("adrcLine1", "Address line 1", { type: "text", maxLength: 200 })}
-            {field("adrcLine2", "Address line 2", { type: "text", maxLength: 200 })}
-            <LocationFields values={form} errors={fieldErrors} onChange={handleLocationChange} />
-          </fieldset>
-        )}
+        <fieldset className="form-section">
+          <legend>Address</legend>
+          {field("adrcLine1", "Address line 1", { type: "text", maxLength: 200 })}
+          {field("adrcLine2", "Address line 2", { type: "text", maxLength: 200 })}
+          <LocationFields values={form} errors={fieldErrors} onChange={handleLocationChange} />
+        </fieldset>
 
         <fieldset className="form-section">
           <legend>Contact</legend>
@@ -205,7 +203,7 @@ const Register = () => {
               placeholder: "9876543210",
               hint: buyer ? "We send the OTP to this number." : undefined,
             })}
-            {!buyer && field("emailId", "Email", { type: "email", maxLength: 200 })}
+            {field("emailId", "Email", { type: "email", maxLength: 200 })}
           </div>
         </fieldset>
 

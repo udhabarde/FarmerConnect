@@ -12,6 +12,14 @@ const DashboardLayout = () => {
   const links = [
     { to: "/dashboard", label: "Overview", icon: "grid", end: true },
     ...(role === "FARMER" ? [{ to: "/dashboard/products", label: "My products", icon: "box" }] : []),
+    ...(role === "USER"
+      ? [
+          { to: "/dashboard/browse", label: "Browse products", icon: "leaf" },
+          { to: "/dashboard/cart", label: "My cart", icon: "cart" },
+          { to: "/dashboard/orders", label: "My orders", icon: "receipt" },
+        ]
+      : []),
+    ...(role === "FARMER" ? [{ to: "/dashboard/orders", label: "Orders received", icon: "receipt" }] : []),
     { to: "/dashboard/profile", label: "My profile", icon: "user" },
     { to: "/dashboard/password", label: "Change password", icon: "key" },
   ];

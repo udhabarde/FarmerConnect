@@ -76,37 +76,53 @@ class RegistrationValidatorTest {
     }
 
     @Test
-    void buyerNeedsOnlyNamePhoneAndPassword() {
-        RegistrationRequest buyer = RegistrationRequest.builder()
-                .role("user")
-                .firstName(" Sneha ")
-                .lastName("Kulkarni")
-                .phoneNumber("9123456780")
-                .password("secret-pass")
-                .build();
+    void buyerNeedsNamePhoneEmailAddressAndPassword() {
+        RegistrationRequest buyer = validBuyer();
+        buyer.setRole("user");
+        buyer.setFirstName(" Sneha ");
+        buyer.setEmailId("  Sneha@Example.com ");
 
         buyer.normalize();
 
         assertNull(RegistrationValidator.validate(buyer));
         assertEquals("USER", buyer.getRole());
         assertEquals("Sneha", buyer.getFirstName());
+        assertEquals("sneha@example.com", buyer.getEmailId());
     }
 
     @Test
     void buyerWithShortPasswordOrNoPhoneIsRejected() {
-        RegistrationRequest shortPassword = RegistrationRequest.builder()
-                .role("USER").firstName("Sneha").lastName("Kulkarni").phoneNumber("9123456780").password("short").build();
+        RegistrationRequest shortPassword = validBuyer();
+        shortPassword.setPassword("short");
         shortPassword.normalize();
         assertTrue(RegistrationValidator.validate(shortPassword).contains("Password"));
 
-        RegistrationRequest noPhone = RegistrationRequest.builder()
-                .role("USER").firstName("Sneha").lastName("Kulkarni").password("secret-pass").build();
+        RegistrationRequest noPhone = validBuyer();
+        noPhone.setPhoneNumber(null);
         noPhone.normalize();
         assertTrue(RegistrationValidator.validate(noPhone).contains("Phone"));
     }
 
     @Test
-    void buyerDetailsBeyondNamePhoneAndPasswordAreDropped() {
+    void buyerWithoutEmailOrAddressIsRejected() {
+        RegistrationRequest noEmail = validBuyer();
+        noEmail.setEmailId(null);
+        noEmail.normalize();
+        assertTrue(RegistrationValidator.validate(noEmail).contains("email"));
+
+        RegistrationRequest noAddress = validBuyer();
+        noAddress.setAdrcLine1(" ");
+        noAddress.normalize();
+        assertTrue(RegistrationValidator.validate(noAddress).contains("Address line 1"));
+
+        RegistrationRequest badPincode = validBuyer();
+        badPincode.setPincode("12ab");
+        badPincode.normalize();
+        assertTrue(RegistrationValidator.validate(badPincode).contains("Pincode"));
+    }
+
+    @Test
+    void buyerPanAndBankDetailsAreDroppedButEmailAndAddressAreKept() {
         RegistrationRequest buyer = validRequest();
         buyer.setRole("USER");
         buyer.setPassword("secret-pass");
@@ -115,8 +131,9 @@ class RegistrationValidatorTest {
 
         assertNull(buyer.getPanNumber());
         assertNull(buyer.getAccountNumber());
-        assertNull(buyer.getAdrcLine1());
-        assertNull(buyer.getEmailId());
+        assertNull(buyer.getIfscCode());
+        assertEquals("12 Mango Lane", buyer.getAdrcLine1());
+        assertEquals("asha@example.com", buyer.getEmailId());
         assertNull(RegistrationValidator.validate(buyer));
     }
 
@@ -145,5 +162,33 @@ class RegistrationValidatorTest {
                 .accountNumber("123456789012")
                 .ifscCode("SBIN0001234")
                 .build();
+    }
+
+    private RegistrationRequest validBuyer() {
+        return RegistrationRequest.builder()
+                .role("USER")
+                .firstName("Sneha")
+                .lastName("Kulkarni")
+                .adrcLine1("4 Rose Apartments")
+                .state("Maharashtra")
+                .city("Pune")
+                .pincode("411001")
+                .phoneNumber("9123456780")
+                .emailId("sneha@example.com")
+                .password("secret-pass")
+                .build();
+    }
+
+    @Test
+    void validateAddressAcceptsACompleteAddressAndAllowsNoSecondLine() {
+        assertNull(RegistrationValidator.validateAddress("4 Rose Apartments", null, "Maharashtra", "Pune", "411001"));
+    }
+
+    @Test
+    void validateAddressRejectsMissingOrMalformedFields() {
+        assertTrue(RegistrationValidator.validateAddress(null, null, "Maharashtra", "Pune", "411001").contains("Address line 1"));
+        assertTrue(RegistrationValidator.validateAddress("4 Rose", null, null, "Pune", "411001").contains("State"));
+        assertTrue(RegistrationValidator.validateAddress("4 Rose", null, "Maharashtra", null, "411001").contains("City"));
+        assertTrue(RegistrationValidator.validateAddress("4 Rose", null, "Maharashtra", "Pune", "41100").contains("Pincode"));
     }
 }

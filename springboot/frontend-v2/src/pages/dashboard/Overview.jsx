@@ -130,6 +130,12 @@ const OtherOverview = () => (
         Check your details under <Link to="/dashboard/profile">My profile</Link>, or change your password under{" "}
         <Link to="/dashboard/password">Change password</Link>.
       </p>
+      {getRole() === "USER" && (
+        <p>
+          Looking for something to buy? <Link to="/dashboard/browse">Browse what farmers have listed</Link>, check your{" "}
+          <Link to="/dashboard/cart">cart</Link> or follow your <Link to="/dashboard/orders">orders</Link>.
+        </p>
+      )}
       <p className="muted panel-foot">More tools for your role will appear here as they are added.</p>
     </div>
   </>
